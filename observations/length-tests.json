@@ -1,0 +1,62 @@
+[
+  {
+    "length": 0,
+    "returncode": 0,
+    "stdout": "Enter an expression (length up to 15):\n42_is_The_Ànswer\n",
+    "stderr": ""
+  },
+  {
+    "length": 1,
+    "returncode": 0,
+    "stdout": "1\nEnter an expression (length up to 15):\nExecuting: echo $((1))\nEnter an expression (length up to 15):\n42_is_The_Ànswer\n",
+    "stderr": ""
+  },
+  {
+    "length": 15,
+    "returncode": 0,
+    "stdout": "111111111111111\nEnter an expression (length up to 15):\nExecuting: echo $((111111111111111))\nEnter an expression (length up to 15):\n42_is_The_Ànswer\n",
+    "stderr": ""
+  },
+  {
+    "length": 16,
+    "returncode": 0,
+    "stdout": "111111111111111\nEnter an expression (length up to 15):\nExecuting: echo $((111111111111111))\nEnter an expression (length up to 15):\n42_is_The_Ànswer\n",
+    "stderr": ""
+  },
+  {
+    "length": 17,
+    "returncode": 0,
+    "stdout": "111111111111111\nEnter an expression (length up to 15):\nExecuting: echo $((111111111111111))\nEnter an expression (length up to 15):\n42_is_The_Ànswer\n",
+    "stderr": ""
+  },
+  {
+    "length": 23,
+    "returncode": 0,
+    "stdout": "111111111111111\nEnter an expression (length up to 15):\nExecuting: echo $((111111111111111))\nEnter an expression (length up to 15):\n42_is_The_Ànswer\n",
+    "stderr": ""
+  },
+  {
+    "length": 24,
+    "returncode": -7,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "length": 25,
+    "returncode": -11,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "length": 32,
+    "returncode": -11,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "length": 48,
+    "returncode": -11,
+    "stdout": "",
+    "stderr": ""
+  }
+]

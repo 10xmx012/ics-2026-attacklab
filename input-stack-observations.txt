@@ -1,0 +1,63 @@
+input 栈帧调试记录
+日期：2026-11-17（Asia/Shanghai）
+性质：实际观察笔记，供回看和整理报告；不是完整实验报告。
+目标：attack/dark-calc，现有 GDB 17.1，未重新编译或安装软件。
+
+一、此前观察到的调用过程
+main 在 0x401acc 执行 call input，下一条指令地址为 0x401ad1。
+call 前：rsp = rbp = 0x721000800ff0。
+call 后：rip = 0x401977，rsp = 0x721000800fe8，rbp 不变。
+新栈顶保存返回地址 0x401ad1。
+push rbp 后：rsp = 0x721000800fe0，栈顶保存旧 rbp 0x721000800ff0。
+
+二、本次继续调试的实测结果
+mov rbp,rsp 后：rsp = rbp = 0x721000800fe0。
+sub rsp,0x10 后：rsp = 0x721000800fd0，rbp = 0x721000800fe0。
+该指令预留 16 字节，不会初始化这些内存。
+gets 调用前：rdi = 0x721000800fd0，即 expression 的地址。
+输入 1+2 后，x/16bx $rbp-0x10 显示：
+0x721000800fd0: 31 2b 32 00 00 00 00 00
+0x721000800fd8: 00 00 00 00 00 00 00 00
+前四字节为字符 1、+、2 和字符串结束符；余下零值不能归因于 sub。
+
+leave 前：
+rip = 0x4019d5，rsp = 0x721000800fd0，rbp = 0x721000800fe0。
+[0x721000800fe0] = 0x721000800ff0（保存的旧 rbp）。
+[0x721000800fe8] = 0x401ad1（返回地址）。
+
+单步执行 leave 后：
+rip = 0x4019d6，rsp = 0x721000800fe8，rbp = 0x721000800ff0。
+栈顶内容为 0x401ad1。
+解释：leave 等价于 mov rsp,rbp 后执行 pop rbp。
+
+再单步执行 ret 后：
+rip = 0x401ad1，rsp = rbp = 0x721000800ff0。
+下一条指令为 main 中的 mov eax,0。
+解释：ret 从栈顶取回返回地址并使 rsp 增加 8。
+
+继续到 main 下一轮调用 input 前，输出：
+Executing: echo $((1+2))
+3
+此时 rip = 0x401acc，rsp = rbp = 0x721000800ff0。
+
+三、结束原因
+继续运行后主动输入空行，程序输出 42_is_The_Ànswer。
+GDB 显示 exited normally，随后退出 GDB。
+源码条件 !gets(expression) || strlen(expression) == 0 成立，执行 exit(0)。
+这是正常退出，不是段错误，也不是 leave 或 ret 执行失败。
+
+四、查看命令
+si：执行一条机器指令，会进入 call 的目标。
+ni：执行一条机器指令；遇到 call 时运行到该调用返回。
+info registers rip rsp rbp：读取寄存器。
+x/i $rip：查看下一条待执行指令。
+x/4gx $rsp：从栈顶读取四个 8 字节十六进制数值。
+x/16bx $rbp-0x10：逐字节查看局部数组。
+tbreak *地址：设置精确到指令的一次性断点。
+continue：继续运行到断点、信号或程序结束。
+
+五、尚未完成的项目
+不同长度输入测试、main 机器码任务、各漏洞利用任务和完整 PDF 报告。
+本记录未宣称完成这些任务，也未提交或推送仓库。
+提交要求（用户提供）：根目录 PDF；eLearning 提交仓库链接；
+11 月 27 日 23:59 前上传默认分支 main；截止后至少保持公开 24 小时。
